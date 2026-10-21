@@ -16,7 +16,7 @@ in {
   home.packages = with pkgs;
     [
       claude-code
-      docker-sbx
+      #docker-sbx
       just
       # docker
       docker-compose

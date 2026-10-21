@@ -7,5 +7,6 @@
     nerd-fonts.fira-mono
     nerd-fonts.jetbrains-mono
     nerd-fonts.dejavu-sans-mono
+    iosevka
   ];
 }

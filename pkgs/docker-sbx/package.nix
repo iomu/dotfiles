@@ -1,7 +1,7 @@
 {
   lib,
   fetchurl,
-  stdenv,
+  stdenvNoCC,
   installShellFiles,
   autoPatchelfHook,
   makeWrapper,
@@ -13,41 +13,47 @@
   zstd,
   versionCheckHook,
 }:
-stdenv.mkDerivation (finalAttrs: {
+let
+  hashes = {
+    "x86_64-linux" = "sha256-qJy0OAB167IJOBA7yY7GMyf76r5Dpx8Fdd2yhaBR6rQ=";
+    "aarch64-linux" = "sha256-ajxF31L/MnIrsz5NLGb5kg4oS5o63roXr8/Oo600bv8=";
+    "aarch64-darwin" = "sha256-lH5ogmxisS3i+gulsKZ6lTkRojISA8BPfAmCzPwPFpQ=";
+  };
+  platformName = {
+    "x86_64-linux" = "linux-amd64";
+    "aarch64-linux" = "linux-arm64";
+    "aarch64-darwin" = "darwin";
+  };
+in
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "docker-sbx";
-  version = "0.32.0";
+  version = "0.47.0";
   src =
-    if stdenv.hostPlatform.system == "x86_64-linux" then
-      fetchurl {
-        url = "https://github.com/docker/sbx-releases/releases/download/v${finalAttrs.version}/DockerSandboxes-linux.tar.gz";
-        hash = "sha256-3swPaWA+bEvdZOOeKpRja+sQrv813T1E4HQ17m3b8p0=";
-      }
-    else if stdenv.hostPlatform.system == "aarch64-darwin" then
-      fetchurl {
-        url = "https://github.com/docker/sbx-releases/releases/download/v${finalAttrs.version}/DockerSandboxes-darwin.tar.gz";
-        hash = "sha256-wAfMhHlUDQlSQBxVbne0JT0JSR1Fzkp4gSjYVG4jrEM=";
-      }
-    else
-      throw "Unsupported host platform ${stdenv.hostPlatform.system}";
+    let
+      throwPlat = throw "Unsupported platform ${stdenvNoCC.hostPlatform.system}";
+      p = platformName.${stdenvNoCC.hostPlatform.system} or throwPlat;
+    in
+    fetchurl {
+      url = "https://github.com/docker/sbx-releases/releases/download/v${finalAttrs.version}/DockerSandboxes-${p}.tar.gz";
+      hash = hashes.${stdenvNoCC.hostPlatform.system} or throwPlat;
+    };
 
   strictDeps = true;
   __structuredAttrs = true;
 
-  sourceRoot = if stdenv.hostPlatform.isDarwin then "." else null;
-
-  dontStrip = stdenv.hostPlatform.isDarwin;
+  sourceRoot = if stdenvNoCC.hostPlatform.isDarwin then "." else null;
 
   nativeBuildInputs = [
     installShellFiles
     versionCheckHook
   ]
-  ++ lib.optionals stdenv.hostPlatform.isLinux [
+  ++ lib.optionals stdenvNoCC.hostPlatform.isLinux [
     autoPatchelfHook
     makeWrapper
     e2fsprogs
   ];
 
-  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
+  buildInputs = lib.optionals stdenvNoCC.hostPlatform.isLinux [
     lz4
     zlib
     zstd
@@ -64,7 +70,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   installPhase =
-    if stdenv.hostPlatform.isLinux then
+    if stdenvNoCC.hostPlatform.isLinux then
       ''
         runHook preInstall
 
@@ -73,11 +79,13 @@ stdenv.mkDerivation (finalAttrs: {
         wrapProgram $out/bin/sbx \
           --prefix PATH : ${lib.makeBinPath [ e2fsprogs ]}
 
-        export HOME=$TMPDIR
-        $out/bin/sbx completion bash > sbx.bash
-        $out/bin/sbx completion fish > sbx.fish
-        $out/bin/sbx completion zsh  > sbx.zsh
-        installShellCompletion sbx.{bash,fish,zsh}
+        ${lib.optionalString (stdenvNoCC.buildPlatform.canExecute stdenvNoCC.hostPlatform) ''
+          export HOME=$TMPDIR
+          $out/bin/sbx completion bash > sbx.bash
+          $out/bin/sbx completion fish > sbx.fish
+          $out/bin/sbx completion zsh  > sbx.zsh
+          installShellCompletion sbx.{bash,fish,zsh}
+        ''}
 
         runHook postInstall
       ''
@@ -85,16 +93,33 @@ stdenv.mkDerivation (finalAttrs: {
       ''
         runHook preInstall
 
-        mkdir -pv $out
-        cp -rv bin libexec $out
+        mkdir -pv $out/Applications $out/bin
+        cp -rv Sbx.app $out/Applications
+        ln -sv $out/Applications/Sbx.app/Contents/MacOS/{sbx,llmman} $out/bin
 
         installShellCompletion \
-          --bash --name sbx.bash completions/bash/sbx \
-          --zsh  --name _sbx     completions/zsh/_sbx \
-          --fish --name sbx.fish completions/fish/sbx.fish
+          --bash --name sbx.bash Sbx.app/Contents/Resources/completions/bash/sbx \
+          --zsh  --name _sbx     Sbx.app/Contents/Resources/completions/zsh/_sbx \
+          --fish --name sbx.fish Sbx.app/Contents/Resources/completions/fish/sbx.fish
 
         runHook postInstall
       '';
+
+  # Launching the app bundle from $out during versionCheckPhase makes macOS
+  # attach a protected com.apple.macl xattr to junie.app. nix-daemon then
+  # fails to canonicalise the output ("clearing flags of path ...: Operation
+  # not permitted"). The xattr cannot be removed, but recreating the
+  # directory entry (children are just rename()d) drops it.
+  postInstallCheck = lib.optionalString stdenvNoCC.hostPlatform.isDarwin ''
+      mv "$out/Applications/Sbx.app" "$out/Applications/.Sbx.app.tmp"
+      mkdir "$out/Applications/Sbx.app"
+      shopt -s dotglob
+      mv "$out/Applications/.Sbx.app.tmp"/* "$out/Applications/Sbx.app/"
+      shopt -u dotglob
+      rmdir "$out/Applications/.Sbx.app.tmp"
+    '';
+
+  passthru.updateScript = ./update.sh;
 
   meta = {
     description = "Safe environments for agents";
@@ -106,11 +131,11 @@ stdenv.mkDerivation (finalAttrs: {
     homepage = "https://docs.docker.com/reference/cli/sbx/";
     changelog = "https://github.com/docker/sbx-releases/releases/tag/v${finalAttrs.version}";
     mainProgram = "sbx";
-    platforms = [
-      "x86_64-linux"
-      "aarch64-darwin"
-    ];
+    platforms = builtins.attrNames hashes;
     license = lib.licenses.unfree;
-    maintainers = [ lib.maintainers.skyesoss ];
+    maintainers = [
+      lib.maintainers.skyesoss
+      lib.maintainers.erics118
+    ];
   };
 })
