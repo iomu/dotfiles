@@ -7,5 +7,5 @@
     ghostty = pkgs.ghostty-bin;
   };
 
-  home.packages = [ pkgs.graphviz pkgs.awscli  pkgs.devcontainer pkgs.csharp-ls ];
+  home.packages = [ pkgs.graphviz pkgs.devcontainer pkgs.csharp-ls ];
 }

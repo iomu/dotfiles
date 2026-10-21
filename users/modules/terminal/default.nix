@@ -40,6 +40,8 @@
     hexyl
 
     _1password-cli
+
+    curl
   ];
 
   programs.direnv = {

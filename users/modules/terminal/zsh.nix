@@ -13,11 +13,10 @@
     autosuggestion.enable = true;
     autocd = true;
 
-    initExtra = ''
+    initContent = ''
       HERMIT_ROOT_BIN="''${HERMIT_ROOT_BIN:-"$HOME/bin/hermit"}"
       eval "$(test -x $HERMIT_ROOT_BIN && $HERMIT_ROOT_BIN shell-hooks --print --zsh)"
     '';
-    initExtraFirst = "";
     zprof.enable = false;
 
     prezto = {
