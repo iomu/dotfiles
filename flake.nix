@@ -11,6 +11,9 @@
     nixgl.inputs.nixpkgs.follows = "nixpkgs";
     nixpkgs-system.url = "github:nixos/nixpkgs/5aaed40d22f0d9376330b6fa413223435ad6fee5";
 
+    darwin.url = "github:nix-darwin/nix-darwin";
+    darwin.inputs.nixpkgs.follows = "nixpkgs";
+
     fenix = {
       url = "github:nix-community/fenix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -41,6 +44,7 @@
       nixpkgs-system,
       home-manager,
       fenix,
+      darwin,
       ...
     }@inputs:
     let
@@ -180,6 +184,13 @@
       nixosConfigurations.nixos = nixpkgs-system.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [ ./system/configuration.nix ];
+      };
+
+      darwinConfigurations."MacBook-Pro-von-Enroll" = darwin.lib.darwinSystem {
+        system = "aarch64-darwin";
+        modules = [
+          
+        ];
       };
     };
 }
