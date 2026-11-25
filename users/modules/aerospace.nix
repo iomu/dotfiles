@@ -2,6 +2,12 @@
   programs.aerospace = {
     enable = true;
     settings = {
+      on-window-detected = [
+        {
+          "if" = "test %{app-bundle-id} = com.mitchellh.ghostty";
+          run = "layout tiling";
+        }
+      ];
       mode = {
         main = {
           binding = {
