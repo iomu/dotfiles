@@ -9,12 +9,12 @@ let
     blacklist = [
       # Compromised eMudhra intermediates also have Sectigo cross-signs.
       # https://github.com/NixOS/nixpkgs/issues/576485
-      "Comodo AAA Services root"
-      "emSign ECC Root CA - G3"
+      #"Comodo AAA Services root"
+      #"emSign ECC Root CA - G3"
       # Retired roots removed alongside the compromise mitigation in NSS 3.131.1.
       # https://bugzilla.mozilla.org/show_bug.cgi?id=2083709
-      "emSign Root CA - C1"
-      "emSign ECC Root CA - C3"
+      #"emSign Root CA - C1"
+      #"emSign ECC Root CA - C3"
     ];
   };
 in
@@ -26,6 +26,7 @@ in
     ./modules/dev.nix
     ./modules/fonts.nix
     ./modules/helix.nix
+    ./modules/nvim/default.nix
     ./modules/git.nix
     ./modules/mise.nix
     ./modules/nix.nix
@@ -34,9 +35,7 @@ in
     ./modules/terminal/fish.nix
     ./modules/terminal/alacritty.nix
     ./modules/terminal/ghostty.nix
-    ./modules/terminal/kitty.nix
     ./modules/terminal/nu.nix
-    ./modules/terminal/wezterm.nix
     ./modules/terminal/tmux.nix
     ./modules/terminal/zsh.nix
     ./settings.nix

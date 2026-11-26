@@ -33,6 +33,9 @@
       url = "github:deviceinsight/kafkactl/v2.3.0";
       flake = false;
     };
+
+    rex.url = "https://pkgs.superlogical.com/rex/nix/preview/0.1.0-preview.24.tar.gz";
+    lazyvim.url = "github:pfassina/lazyvim-nix";
   };
 
   outputs =
@@ -45,6 +48,7 @@
       home-manager,
       fenix,
       darwin,
+      lazyvim,
       ...
     }@inputs:
     let
@@ -89,6 +93,7 @@
           home.stateVersion = "23.05";
           imports = [
             ./users/common.nix
+            lazyvim.homeManagerModules.default
             (
               let
                 declCachix = builtins.fetchTarball "https://github.com/jonascarpay/declarative-cachix/archive/800c308a85b964eb3447a3cb07e8190fb74dcf59.tar.gz";
