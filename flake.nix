@@ -35,7 +35,10 @@
     };
 
     rex.url = "https://pkgs.superlogical.com/rex/nix/preview/0.1.0-preview.24.tar.gz";
-    lazyvim.url = "github:pfassina/lazyvim-nix";
+    lazyvim = {
+      url = "github:pfassina/lazyvim-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -94,15 +97,15 @@
           imports = [
             ./users/common.nix
             lazyvim.homeManagerModules.default
-            (
-              let
-                declCachix = builtins.fetchTarball "https://github.com/jonascarpay/declarative-cachix/archive/800c308a85b964eb3447a3cb07e8190fb74dcf59.tar.gz";
-              in
-              import "${declCachix}/home-manager.nix"
-            )
+            # (
+            #   let
+            #     declCachix = builtins.fetchTarball "https://github.com/jonascarpay/declarative-cachix/archive/800c308a85b964eb3447a3cb07e8190fb74dcf59.tar.gz";
+            #   in
+            #   import "${declCachix}/home-manager.nix"
+            # )
           ];
 
-          caches.cachix = [ "nix-community" ];
+          # caches.cachix = [ "nix-community" ];
         };
 
       home-nixos = {
