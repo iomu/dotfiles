@@ -1,5 +1,5 @@
 {
-  programs.rex.enable = true;
+  programs.rex.enable = false;
 
   # Run your personal Rex server. Linux only.
   services.rex.enable = false;

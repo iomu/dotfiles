@@ -12,15 +12,22 @@
     };
 
     extras = {
-      lang =
-        lib.genAttrs
+      lang = lib.mergeAttrs
+        (lib.genAttrs
           [
             "go"
             "rust"
             "dart"
+            "dotnet"
+          ]
+          (_: {
+            enable = true;
+            installDependencies = false;
+            installRuntimeDependencies = false;
+          })) (lib.genAttrs
+          [
             "nix"
             "docker"
-            "dotnet"
             "git"
             "json"
             "markdown"
@@ -30,9 +37,13 @@
           ]
           (_: {
             enable = true;
-            installDependencies = false;
+            installDependencies = true;
             installRuntimeDependencies = false;
-          });
+          }));
+
+      editor = {
+        mini-files.enable = true;
+      };
     };
 
     plugins = {
