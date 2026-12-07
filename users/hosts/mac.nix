@@ -1,4 +1,11 @@
-{ config, pkgs, lib, inputs, ... }: {
+{
+  config,
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
+{
 
   custom = {
     system = "mac";
@@ -7,5 +14,24 @@
     ghostty = pkgs.ghostty-bin;
   };
 
-  home.packages = [ pkgs.graphviz pkgs.devcontainer pkgs.csharp-ls ];
+  home.packages = [
+    pkgs.graphviz
+    pkgs.devcontainer
+    pkgs.csharp-ls
+  ];
+
+  programs.git = {
+    includes = [
+      {
+        path = "~/workspace/siemens/.gitconfig";
+        condition = "gitdir/i:~/workspace/siemens/";
+      }
+    ];
+
+    settings = {
+      gpg.format = "ssh";
+      user.signingkey = "~/.ssh/id_rsa.pub";
+      commit.gpgsign = "true";
+    };
+  };
 }

@@ -117,6 +117,7 @@ in
           insteadOf = "https://dev.azure.com/schwarzit/schwarzit.stackit-public";
         };
       };
+
     };
   };
 }
