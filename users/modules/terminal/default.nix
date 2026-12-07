@@ -42,6 +42,8 @@
     _1password-cli
 
     curl
+
+    tuicr
   ];
 
   programs.direnv = {
