@@ -35,4 +35,20 @@
       commit.gpgsign = "true";
     };
   };
+
+  programs.lazyvim = {
+    extras = {
+      lang =
+        lib.genAttrs
+          [
+            "dart"
+            "dotnet"
+          ]
+          (_: {
+            enable = true;
+            installDependencies = true;
+            installRuntimeDependencies = true;
+          });
+    };
+  };
 }

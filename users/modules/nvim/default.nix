@@ -17,8 +17,6 @@
           [
             "go"
             "rust"
-            "dart"
-            "dotnet"
           ]
           (_: {
             enable = true;
