@@ -8,6 +8,14 @@
         vim.opt.wrap = false
         vim.opt.guifont = "Fira Code Nerd Font:h13"
         vim.g.trouble_lualine = false
+        vim.opt.list = false
+        vim.opt.listchars = {
+            tab = '>·',
+            trail = '~',
+            extends = '>',
+            precedes = '<',
+            nbsp = "+"
+        }
       '';
     };
 
@@ -47,8 +55,39 @@
     plugins = {
       colorscheme = ''
         return {
-          "catppuccin/nvim",
-          opts = { flavour = "mocha" },
+          {
+            "catppuccin/nvim",
+            opts = { flavour = "mocha" },
+          },
+          {
+            "LazyVim/LazyVim",
+            opts = {
+              colorscheme = "catppuccin",
+            },
+          }
+        }
+      '';
+
+      lsp = ''
+        return {
+          "neovim/nvim-lspconfig",
+          opts = {
+            inlay_hints = {
+              enabled = false
+            }
+          }
+        }
+      '';
+
+      markdown = ''
+        return {
+          {
+            "MeanderingProgrammer/render-markdown.nvim",
+            lazy = false,
+            config = function(_, opts)
+              require("render-markdown").setup(opts)
+            end,
+          },
         }
       '';
     };
