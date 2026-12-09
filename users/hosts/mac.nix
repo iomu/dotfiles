@@ -18,6 +18,7 @@
     pkgs.graphviz
     pkgs.devcontainer
     pkgs.csharp-ls
+    pkgs.docker-sbx
   ];
 
   programs.git = {
